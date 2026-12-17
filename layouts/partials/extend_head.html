@@ -1,5 +1,6 @@
 {{- /* Google Analytics (GA4) */ -}}
-{{- if and (site.Params.env | eq "production") (site.Params.analytics.google.gtagId) -}}
+{{- $live := and hugo.IsProduction (not hugo.IsServer) (eq site.Params.env "production") -}}
+{{- if and $live site.Params.analytics.google.gtagId -}}
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.Params.analytics.google.gtagId }}"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -10,7 +11,7 @@
 {{- end -}}
 
 {{- /* Google AdSense */ -}}
-{{- if and (site.Params.env | eq "production") (site.Params.adsense.publisherId) -}}
+{{- if and $live site.Params.adsense.publisherId -}}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.Params.adsense.publisherId }}" crossorigin="anonymous"></script>
 {{- end -}}
 

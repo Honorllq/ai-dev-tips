@@ -24,6 +24,16 @@ class SiteTests(unittest.TestCase):
     def setUpClass(cls):
         cls.site = cls.build("production")
 
+    def test_tracking_and_ads_only_load_in_production(self):
+        preview = self.build("development")
+        for page in ("index.html", "posts/ai-paper-writing-guide/index.html"):
+            live = (self.site / page).read_text(encoding="utf-8")
+            local = (preview / page).read_text(encoding="utf-8")
+            for script in ("googletagmanager.com/gtag/js", "adsbygoogle.js"):
+                with self.subTest(page=page, script=script):
+                    self.assertIn(script, live)
+                    self.assertNotIn(script, local)
+
     def test_mermaid_loaded_once_only_on_pages_with_diagrams(self):
         articles = list((ROOT / "content/posts").glob("*.md"))
         self.assertTrue(articles)

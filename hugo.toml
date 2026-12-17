@@ -1,6 +1,7 @@
 baseURL = "https://331211.xyz/"
 languageCode = "zh-cn"
 defaultContentLanguage = "zh"
+hasCJKLanguage = true
 title = "AI Dev Tips"
 theme = "PaperMod"
 paginate = 10

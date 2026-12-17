@@ -1,5 +1,6 @@
 """Build the site using the pinned PaperMod submodule and check rendered pages."""
 
+import re
 import subprocess
 import tempfile
 import unittest
@@ -23,6 +24,18 @@ class SiteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.site = cls.build("production")
+
+    def test_chinese_word_count_includes_unspaced_characters(self):
+        article = "ai-paper-writing-guide"
+        source = (ROOT / f"content/posts/{article}.md").read_text(encoding="utf-8")
+        body = source.split("---", 2)[2]
+        han_count = len(re.findall(r"[\u4e00-\u9fff]", body))
+        html = (self.site / f"posts/{article}/index.html").read_text(encoding="utf-8")
+        count = re.search(r"<span>(\d+)\s*字</span>", html)
+        self.assertIsNotNone(count)
+        self.assertGreater(han_count, 1000)
+        # Some characters in markup (e.g. link titles) may be absent in plain text.
+        self.assertGreaterEqual(int(count.group(1)), 0.9 * han_count)
 
     def test_tracking_and_ads_only_load_in_production(self):
         preview = self.build("development")

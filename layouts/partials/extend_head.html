@@ -60,7 +60,8 @@
 {{- end -}}
 
 {{- /* Mermaid Diagrams */ -}}
-{{- if .Page.Store.Get "hasMermaid" }}
+{{- /* The render hook sets hasMermaid while rendering Content. The head runs first. */ -}}
+{{- if and .IsPage .Content (.Store.Get "hasMermaid") }}
 <script type="module">
   import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs';
   mermaid.initialize({
